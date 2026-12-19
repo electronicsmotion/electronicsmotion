@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Electronics Bird Challenge · ElectronicsMotion</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080F20;
+      --card: #142238;
+      --card-deep: #0C182D;
+      --ink: #F5F7FA;
+      --mute: #94A3B8;
+      --line: rgba(148, 163, 184, 0.22);
+      --acc: #00D9FF;
+      --acc2: #38E4FF;
+      --yellow: #FFD600;
+      --ok: #2FD3A0;
+      --bad: #FF6B7A;
+      --okbg: rgba(47, 211, 160, 0.16);
+      --badbg: rgba(255, 107, 122, 0.16);
+      --r: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+
+    #ebc {
+      width: 100%;
+      padding: 4px;
+      line-height: 1.5;
+    }
+
+    #ebc:fullscreen,
+    #ebc:-webkit-full-screen {
+      background: var(--bg);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #ebc .wrap {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    #ebc h1,
+    #ebc h2 {
+      margin: 0 0 8px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    #ebc h1 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: clamp(1.35rem, 4vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    #ebc h2 {
+      font-size: clamp(1.15rem, 3.2vw, 1.45rem);
+      font-weight: 800;
+    }
+
+    #ebc p {
+      margin: 0 0 12px;
+    }
+
+    #ebc .mute {
+      color: var(--mute);
+      font-size: 0.9rem;
+    }
+
+    #ebc .card {
+      background: linear-gradient(155deg, rgba(20, 34, 56, 0.96), rgba(11, 22, 42, 0.98));
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 20px;
+      margin-bottom: 10px;
+    }
+
+    #ebc .menu-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    #ebc .best-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 214, 0, 0.14);
+      border: 1px solid rgba(255, 214, 0, 0.36);
+      color: var(--yellow);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    #ebc .menu-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    #ebc .inp {
+      font: inherit;
+      width: 100%;
+      max-width: 300px;
+      min-height: 44px;
+      padding: 10px 13px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: var(--card-deep);
+      color: var(--ink);
+      margin-top: 6px;
+      display: block;
+    }
+
+    #ebc .inp:focus {
+      outline: none;
+      border-color: var(--acc);
+      box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.18);
+    }
+
+    #ebc .pick {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin: 8px 0 18px;
+    }
+
+    #ebc .pk {
+      font: inherit;
+      color: var(--ink);
+      background: var(--card-deep);
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-height: 44px;
+      transition: border-color 0.16s, background-color 0.16s, transform 0.16s;
+    }
+
+    #ebc .pk:hover {
+      border-color: rgba(0, 217, 255, 0.5);
+      transform: translateY(-1px);
+    }
+
+    #ebc .pk.on {
+      border-color: var(--acc);
+      background: rgba(0, 217, 255, 0.15);
+      color: var(--acc);
+    }
+
+    #ebc .pk canvas {
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      cursor: pointer;
+    }
+
+    #ebc .btn {
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      min-height: 44px;
+      padding: 10px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--acc);
+      color: #061326;
+      transition: transform 0.15s, filter 0.15s, border-color 0.15s;
+    }
+
+    #ebc .btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    #ebc .btn:active {
+      transform: scale(0.98);
+    }
+
+    #ebc .btn.ghost {
+      background: rgba(8, 15, 32, 0.72);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    #ebc .btn.ghost:hover {
+      border-color: var(--acc);
+      color: var(--acc);
+    }
+
+    #ebc .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    #ebc .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    #ebc .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    #ebc .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    #ebc .pill.hot {
+      border-color: var(--yellow);
+      background: rgba(255, 214, 0, 0.16);
+      color: var(--yellow);
+    }
+
+    #ebc .pill-btn {
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    #ebc .pill-btn:hover {
+      border-color: var(--acc);
+      color: var(--acc);
+    }
+
+    #ebc .bars {
+      display: grid;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    #ebc .bar {
+      height: 7px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    #ebc .bar i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--acc), #4CE8FF);
+      transition: width 0.25s ease;
+    }
+
+    #ebc .bar.t i {
+      background: linear-gradient(90deg, var(--yellow), var(--acc));
+      transition: none;
+    }
+
+    #ebc .bar.t.low i {
+      background: var(--bad);
+    }
+
+    #ebc .q {
+      padding: 12px 16px;
+      margin-bottom: 10px;
+    }
+
+    #ebc .q-topic {
+      display: inline-block;
+      margin-bottom: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--acc);
+    }
+
+    #ebc .q b {
+      display: block;
+      font-size: clamp(0.95rem, 2.2vw, 1.06rem);
+      color: var(--ink);
+    }
+
+    #ebc canvas#ebc-cv {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--r);
+      border: 1px solid rgba(0, 217, 255, 0.28);
+      touch-action: none;
+      cursor: grab;
+      background: #bfeaff;
+    }
+
+    #ebc canvas#ebc-cv:active {
+      cursor: grabbing;
+    }
+
+    #ebc .lg {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    #ebc .lg div {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    #ebc .lg b {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--acc);
+      color: #061326;
+      display: grid;
+      place-items: center;
+      font-size: 0.86rem;
+    }
+
+    #ebc .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    #ebc .stats div {
+      border: 1px solid var(--line);
+      background: var(--card-deep);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--mute);
+    }
+
+    #ebc .stats b {
+      display: block;
+      font-size: 1.35rem;
+      color: var(--acc);
+    }
+
+    #ebc .big {
+      font-size: clamp(2.2rem, 9vw, 3.2rem);
+      font-weight: 800;
+      color: var(--yellow);
+      line-height: 1.05;
+      margin: 8px 0 4px;
+    }
+
+    #ebc .fb {
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 10px 0 12px;
+    }
+
+    #ebc .fb.ok {
+      background: var(--okbg);
+      border: 1px solid var(--ok);
+      color: #B4F8E2;
+    }
+
+    #ebc .fb.bad {
+      background: var(--badbg);
+      border: 1px solid var(--bad);
+      color: #FFD0D5;
+    }
+
+    #ebc ol {
+      padding-left: 20px;
+      margin: 0 0 14px;
+      color: var(--ink);
+      font-size: 0.92rem;
+    }
+
+    #ebc li {
+      margin-bottom: 6px;
+    }
+
+    #ebc button:focus-visible,
+    #ebc input:focus-visible {
+      outline: 3px solid var(--acc);
+      outline-offset: 2px;
+    }
+
+    #ebc .ico {
+      width: 15px;
+      height: 15px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    #ebc [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      #ebc .menu-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #ebc .pick {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 5px;
+      }
+
+      #ebc .pk {
+        padding: 6px 2px;
+        font-size: 0.72rem;
+      }
+
+      #ebc .pk canvas {
+        width: 40px;
+        height: 40px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      #ebc .card {
+        padding: 14px;
+      }
+
+      #ebc .lg {
+        grid-template-columns: 1fr;
+      }
+
+      #ebc .lg div {
+        padding: 8px 10px;
+        font-size: 0.86rem;
+      }
+
+      #ebc .pill,
+      #ebc .pill-btn {
+        padding: 4px 8px;
+        font-size: 0.74rem;
+        min-height: 32px;
+      }
+
+      #ebc .btn {
+        padding: 9px 13px;
+        font-size: 0.86rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="ebc">
+    <div class="wrap">
+      <div id="ebc-scr"></div>
+      <div id="ebc-game" hidden>
+        <div class="hud" id="ebc-hud"></div>
+        <div class="bars">
+          <div class="bar" aria-label="Progres level"><i id="ebc-pg"></i></div>
+          <div class="bar t" id="ebc-tb" aria-label="Sisa waktu"><i id="ebc-ti" style="width:100%"></i></div>
+        </div>
+        <div class="card q" id="ebc-q"></div>
+        <canvas id="ebc-cv" aria-label="Arena ketapel: tarik burung lalu lepas untuk menembak peti jawaban"></canvas>
+        <div class="lg" id="ebc-lg"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var W = 800, H = 450, GY = 410, AX = 140, AY = 310, G = 700, MAXP = 90;
+      var LIVES = 3, SHOTS = 3, TIME = 25, BTIME = 35, MSHOTS = 4;
+      var MS = [
+        "Sensor Ultrasonik",
+        "Sensor Infrared HW-201",
+        "LDR GL5528",
+        "Piezo Baut",
+        "Thermistor NTC 103",
+        "Servo SG90",
+        "Relay 5V JGQ-3FF",
+        "Buzzer Piezo 5V"
+      ];
+
+      /* o[0] = jawaban benar. Urutan peti diacak setiap level. */
+      var Q = [
+        { q: "Pin ECHO sensor ultrasonik (mis. HC-SR04) HIGH selama 1160 µs. Jika kecepatan suara 343 m/s, jarak benda ≈ …", o: ["±20 cm", "±10 cm", "±40 cm", "±80 cm"], e: "Kecepatan suara 0,0343 cm/µs. Jarak = (1160 × 0,0343) / 2 ≈ 19,9 cm. Dibagi 2 karena waktu mencakup perjalanan pergi dan pulang pantulan gelombang ultrasonik (±40 kHz)." },
+        { q: "Pada modul infrared HW-201 umumnya, bagaimana kondisi pin OUT saat ada penghalang di depan sensor?", o: ["LOW (aktif rendah)", "HIGH (aktif tinggi)", "Mengambang (floating)", "Analog proporsional jarak"], e: "LED infrared memancarkan cahaya, fotodioda menangkap pantulannya, dan komparator menghasilkan output digital. Saat penghalang terdeteksi, OUT umumnya LOW. Jarak deteksi diatur dengan potensiometer." },
+        { q: "Saat cahaya yang mengenai LDR GL5528 makin terang, resistansinya …", o: ["Menurun", "Meningkat", "Tetap", "Berubah jadi sumber tegangan"], e: "LDR adalah resistor peka cahaya. Cahaya membebaskan lebih banyak pembawa muatan di bahan semikonduktor sehingga resistansi turun. Gelap bisa mencapai orde MΩ. Untuk dibaca ADC, LDR dipasang sebagai pembagi tegangan." },
+        { q: "Transduser piezo baut menghasilkan tegangan listrik ketika …", o: ["Ditekan atau bergetar", "Disinari cahaya", "Dipanaskan", "Didekati magnet"], e: "Bahan piezoelektrik membangkitkan muatan saat mengalami tekanan atau getaran mekanis (efek piezoelektrik), sehingga cocok sebagai sensor ketukan. Lonjakannya bisa melebihi batas input; gunakan pembatas tegangan dan resistor seri sesuai spesifikasi ADC." },
+        { q: "NTC 103 (10 kΩ pada 25 °C) dipasang pembagi tegangan 5 V dengan resistor tetap 10 kΩ. Tegangan titik tengah pada 25 °C ≈ …", o: ["2,5 V", "1,0 V", "5,0 V", "0 V"], e: "Pada 25 °C resistansi NTC sama dengan resistor tetap (10 kΩ), jadi tegangan terbagi dua: 5 V × 10k/(10k+10k) = 2,5 V. NTC (Negative Temperature Coefficient) resistansinya turun saat suhu naik." },
+        { q: "Servo SG90 dikendalikan dengan sinyal …", o: ["PWM periode 20 ms, pulsa 1–2 ms", "Tegangan analog 0–5 V", "Serial 9600 baud", "Gelombang 40 kHz"], e: "Servo membaca lebar pulsa pada sinyal berperiode 20 ms (50 Hz): sekitar 1 ms ke satu ujung, 1,5 ms ke tengah, 2 ms ke ujung lain. Kabel: cokelat GND, merah VCC (±4,8–6 V), oranye sinyal." },
+        { q: "Pada modul relay, saat koil tidak diberi arus, terminal COM terhubung ke …", o: ["NC (Normally Closed)", "NO (Normally Open)", "VCC koil", "GND koil"], e: "NC tertutup terhadap COM saat relay mati. NO baru tersambung ke COM saat koil teraktivasi. Koil menarik arus cukup besar, sehingga modul memakai transistor driver dan dioda flyback, bukan pin I/O langsung." },
+        { q: "Apa beda utama buzzer aktif dan buzzer pasif?", o: ["Aktif punya osilator internal, pasif butuh sinyal frekuensi dari luar", "Pasif punya osilator internal, aktif butuh sinyal frekuensi dari luar", "Aktif hanya bekerja pada 12 V", "Pasif tidak butuh listrik"], e: "Buzzer aktif cukup diberi tegangan DC dan membunyikan satu nada tetap. Buzzer pasif perlu sinyal berfrekuensi (mis. tone() di Arduino) sehingga nadanya bisa diubah. Suara dihasilkan diafragma piezo yang bergetar." }
+      ];
+      Q.forEach(function (q, i) { q.topic = MS[i]; });
+      Q = Q.concat([
+        { topic: "Resistor", q: "Fungsi utama resistor dalam rangkaian adalah …", o: ["Membatasi arus", "Menyimpan program", "Menghasilkan cahaya", "Mengubah AC menjadi DC"], e: "Resistor memberikan hambatan terhadap arus listrik." },
+        { topic: "Resistor", q: "Satuan hambatan listrik adalah …", o: ["Ohm (Ω)", "Farad (F)", "Henry (H)", "Watt (W)"], e: "Hambatan listrik diukur dalam ohm." },
+        { topic: "Resistor", q: "Resistor 1 kΩ setara dengan …", o: ["1000 Ω", "100 Ω", "10 Ω", "10000 Ω"], e: "Awalan kilo berarti seribu." },
+        { topic: "Kapasitor", q: "Kapasitor menyimpan energi dalam bentuk …", o: ["Medan listrik", "Medan magnet", "Gelombang suara", "Energi mekanik"], e: "Kapasitor menyimpan energi dalam medan listrik antara elektrodanya." },
+        { topic: "Kapasitor", q: "Satuan kapasitansi adalah …", o: ["Farad (F)", "Ohm (Ω)", "Henry (H)", "Ampere (A)"], e: "Farad adalah satuan kapasitansi." },
+        { topic: "Kapasitor", q: "Jenis kapasitor yang umumnya memiliki polaritas adalah …", o: ["Elco aluminium", "Keramik biasa", "Film biasa", "Mika"], e: "Elco aluminium polar harus dipasang sesuai tanda positif dan negatif." },
+        { topic: "Dioda", q: "Fungsi utama dioda penyearah adalah …", o: ["Mengalirkan arus terutama satu arah", "Menyimpan muatan seperti baterai", "Mengukur suhu", "Memperkuat suara mekanis"], e: "Dioda biasa menghantarkan saat bias maju dan menghambat saat bias balik dalam batas spesifikasinya." },
+        { topic: "LED", q: "LED mengubah energi listrik menjadi …", o: ["Cahaya", "Putaran motor", "Medan magnet saja", "Sinyal suara"], e: "Light emitting diode memancarkan cahaya ketika dialiri arus maju." },
+        { topic: "LED", q: "Komponen yang biasa dipasang seri dengan LED untuk membatasi arus adalah …", o: ["Resistor", "Transformator", "Mikrofon", "Saklar saja"], e: "Resistor seri membantu menjaga arus LED sesuai batasnya." },
+        { topic: "Transistor", q: "Transistor dapat berfungsi sebagai …", o: ["Saklar elektronik dan penguat", "Sumber listrik tanpa energi", "Kapasitor murni", "Sekring mekanik"], e: "Transistor dapat mengendalikan arus untuk penguatan atau pensaklaran." },
+        { topic: "Transistor", q: "Tiga terminal transistor BJT adalah …", o: ["Basis, kolektor, emitor", "Gate, drain, source", "Anoda, katoda, gate", "COM, NO, NC"], e: "BJT memiliki basis, kolektor, dan emitor." },
+        { topic: "MOSFET", q: "Tiga terminal utama MOSFET adalah …", o: ["Gate, drain, source", "Basis, kolektor, emitor", "Anoda, katoda, emitor", "Fase, netral, ground"], e: "MOSFET umum memiliki terminal gate, drain, dan source." },
+        { topic: "Induktor", q: "Induktor menyimpan energi dalam …", o: ["Medan magnet", "Medan listrik saja", "Memori digital", "Cahaya"], e: "Arus pada lilitan menghasilkan medan magnet yang menyimpan energi." },
+        { topic: "Induktor", q: "Satuan induktansi adalah …", o: ["Henry (H)", "Farad (F)", "Volt (V)", "Ohm (Ω)"], e: "Induktansi diukur dalam henry." },
+        { topic: "Transformator", q: "Transformator biasa bekerja dengan prinsip …", o: ["Induksi elektromagnetik", "Efek fotolistrik", "Reaksi kimia", "Efek piezoelektrik"], e: "Fluks magnet yang berubah menginduksi tegangan pada lilitan sekunder." },
+        { topic: "Sekring", q: "Fungsi sekring adalah …", o: ["Memutus rangkaian saat arus berlebih sesuai rating", "Menaikkan tegangan", "Menyimpan muatan", "Memperkuat sinyal"], e: "Sekring melindungi rangkaian dengan memutus arus berlebih sesuai karakteristiknya." },
+        { topic: "Potensiometer", q: "Potensiometer merupakan …", o: ["Resistor dengan nilai efektif yang dapat diatur", "Dioda pemancar cahaya", "Kapasitor tetap", "Sumber tegangan ideal"], e: "Posisi wiper potensiometer mengubah pembagian hambatan." },
+        { topic: "IC", q: "Kepanjangan IC adalah …", o: ["Integrated Circuit", "Internal Capacitor", "Induction Coil", "Input Current"], e: "IC adalah rangkaian terpadu yang berisi banyak komponen dalam satu chip." },
+        { topic: "Sensor", q: "Sensor yang peka terhadap cahaya adalah …", o: ["LDR", "Relay", "Sekring", "Buzzer"], e: "Light dependent resistor berubah hambatannya sesuai intensitas cahaya." },
+        { topic: "Sensor", q: "Resistansi NTC saat suhu naik biasanya …", o: ["Menurun", "Meningkat", "Selalu nol", "Tidak berubah"], e: "NTC mempunyai koefisien suhu negatif." },
+        { topic: "Aktuator", q: "Komponen yang mengubah energi listrik menjadi gerak putar adalah …", o: ["Motor listrik", "Resistor", "Kapasitor keramik", "Dioda penyearah"], e: "Motor listrik mengubah energi listrik menjadi energi mekanik." },
+        { topic: "Relay", q: "Relay elektromekanis digunakan sebagai …", o: ["Saklar yang dikendalikan secara listrik", "Penyimpan data digital", "Penghasil cahaya", "Sensor suhu"], e: "Arus koil menggerakkan kontak relay." },
+        { topic: "Buzzer", q: "Buzzer menghasilkan keluaran berupa …", o: ["Suara", "Cahaya", "Putaran kontinu", "Tegangan DC tetap"], e: "Buzzer menghasilkan bunyi melalui getaran." },
+        { topic: "Dioda Zener", q: "Dioda Zener biasa digunakan untuk …", o: ["Referensi atau pembatas tegangan", "Menghasilkan gerak putar", "Menyimpan data", "Mengukur hambatan langsung"], e: "Dioda Zener bekerja pada daerah breakdown balik yang dirancang untuk tegangan tertentu." }
+      ]);
+
+      var LAY = [
+        { h: [0, 50, 10, 60], w: 90 },
+        { h: [40, 0, 60, 20], w: 110 },
+        { h: [10, 70, 30, 0], w: 130 },
+        { h: [60, 20, 0, 80], w: 150 },
+        { h: [0, 50, 90, 30], w: 170 },
+        { h: [80, 10, 50, 0], w: 190 },
+        { h: [30, 90, 0, 60], w: 210 },
+        { h: [70, 0, 100, 40], w: 230 }
+      ];
+
+      var $ = function (i) { return document.getElementById(i); };
+      var root = $("ebc"), scr = $("ebc-scr"), game = $("ebc-game"), cv = $("ebc-cv"), ctx = cv.getContext("2d");
+      var K = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = W * K;
+      cv.height = H * K;
+
+      var S = { mode: "idle", crates: [], walls: [], woods: [], mons: [], sid: 0, mshots: 4, parts: [], t: 0, lv: 0, score: 0, lives: LIVES, b: { x: AX, y: AY, r: 14 } };
+      var sound = true, music = true, AC = null, drag = false, musicTimer = null, musicStep = 0;
+
+      function notifyResize() {
+        if (window.parent === window) return;
+        try {
+          var h = Math.ceil(root.getBoundingClientRect().height);
+          window.parent.postMessage({ type: "ebc-resize", height: h }, "*");
+        } catch (e) {}
+      }
+
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(notifyResize).observe(root);
+      }
+
+      /* ===== Audio orisinal berbasis Web Audio API (tanpa file berhak cipta) ===== */
+      function ensureAC() {
+        if (!AC) {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          AC = new Ctx();
+        }
+        if (AC.state === "suspended") {
+          AC.resume().catch(function () {});
+        }
+        return AC;
+      }
+
+      function tone(f, d, t, f2, v) {
+        if (!sound) return;
+        try {
+          var ac = ensureAC();
+          if (!ac) return;
+          var o = ac.createOscillator(), g = ac.createGain();
+          o.type = t || "sine";
+          o.frequency.setValueAtTime(f, ac.currentTime);
+          if (f2) o.frequency.linearRampToValueAtTime(f2, ac.currentTime + d);
+          g.gain.value = v || 0.06;
+          o.connect(g);
+          g.connect(ac.destination);
+          o.start();
+          g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d);
+          o.stop(ac.currentTime + d);
+        } catch (e) {}
+      }
+
+      function noise(d, v, f) {
+        if (!sound) return;
+        try {
+          var ac = ensureAC();
+          if (!ac) return;
+          var n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), a = b.getChannelData(0);
+          for (var i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n);
+          var s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+          s.buffer = b;
+          fl.type = "bandpass";
+          fl.frequency.value = f;
+          g.gain.value = v;
+          s.connect(fl);
+          fl.connect(g);
+          g.connect(ac.destination);
+          s.start();
+        } catch (e) {}
+      }
+
+      function seq(a) {
+        a.forEach(function (x) {
+          setTimeout(function () { tone(x[0], x[1], x[2], x[3]); }, x[4]);
+        });
+      }
+
+      function sfx(k) {
+        if (k === "grab") tone(900, 0.09, "sine", 1350);
+        else if (k === "launch") {
+          tone(250, 0.3, "triangle", 1000);
+          noise(0.35, 0.12, 1600);
+          setTimeout(function () { tone(1100, 0.1, "sine", 1500); }, 120);
+        }
+        else if (k === "ok") {
+          noise(0.18, 0.3, 800);
+          seq([[660, 0.12, "triangle", 0, 60], [880, 0.12, "triangle", 0, 170], [1320, 0.25, "triangle", 0, 280]]);
+        }
+        else if (k === "bad") {
+          noise(0.18, 0.3, 800);
+          seq([[300, 0.25, "sawtooth", 200, 80], [220, 0.45, "sawtooth", 110, 320]]);
+        }
+        else if (k === "boing") tone(420, 0.14, "sine", 200);
+        else if (k === "beep") tone(880, 0.05, "square");
+        else if (k === "win") seq([[523, 0.18, "triangle", 0, 0], [659, 0.18, "triangle", 0, 150], [784, 0.18, "triangle", 0, 300], [1047, 0.5, "triangle", 0, 450], [784, 0.15, "triangle", 0, 700], [1047, 0.6, "triangle", 0, 850]]);
+        else if (k === "over") seq([[392, 0.35, "sawtooth", 360, 0], [349, 0.35, "sawtooth", 320, 380], [311, 0.35, "sawtooth", 280, 760], [233, 0.7, "sawtooth", 150, 1140]]);
+        else if (k === "boss") seq([[110, 0.4, "sawtooth", 70, 0], [90, 0.5, "sawtooth", 55, 300]]);
+        else tone(440, 0.06);
+      }
+
+      /* Musik latar chiptune orisinal (pentatonik C minor lembut, hanya jalan setelah interaksi) */
+      var BGM_NOTES = [261.63, 311.13, 392.00, 466.16, 392.00, 311.13, 349.23, 392.00];
+      function playBgmStep() {
+        if (!music || S.mode === "idle" || document.hidden) return;
+        try {
+          var ac = ensureAC();
+          if (!ac) return;
+          var freq = BGM_NOTES[musicStep % BGM_NOTES.length];
+          musicStep++;
+          var o = ac.createOscillator(), g = ac.createGain();
+          o.type = "triangle";
+          o.frequency.setValueAtTime(freq, ac.currentTime);
+          g.gain.setValueAtTime(0.001, ac.currentTime);
+          g.gain.linearRampToValueAtTime(0.022, ac.currentTime + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.36);
+          o.connect(g);
+          g.connect(ac.destination);
+          o.start();
+          o.stop(ac.currentTime + 0.38);
+        } catch (e) {}
+      }
+
+      function musicStart() {
+        if (!music || musicTimer) return;
+        ensureAC();
+        musicTimer = setInterval(playBgmStep, 420);
+      }
+
+      function musicStop() {
+        if (musicTimer) {
+          clearInterval(musicTimer);
+          musicTimer = null;
+        }
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) musicStop();
+        else if (music && S.mode !== "idle") musicStart();
+      });
+
+      function getBest() { try { return +localStorage.getItem("ebc-best") || 0; } catch (e) { return 0; } }
+      function setBest(v) { try { localStorage.setItem("ebc-best", v); } catch (e) {} }
+
+      /* ===== MONSTER sebelum pertanyaan ===== */
+      var MON = [
+        { n: "Kelelawar Echo", c: "#8b5cf6", d: "#3b1f8f" },
+        { n: "Mata Inframerah", c: "#ef4444", d: "#7f1d1d" },
+        { n: "Bayangan LDR", c: "#475569", d: "#1e293b" },
+        { n: "Batu Getar", c: "#a8a29e", d: "#57534e" },
+        { n: "Api Termistor", c: "#fb923c", d: "#9a3412" },
+        { n: "Robot Servo", c: "#64748b", d: "#1e293b" },
+        { n: "Klik Relay", c: "#22c55e", d: "#14532d" },
+        { n: "Si Bising Buzzer", c: "#eab308", d: "#854d0e" }
+      ];
+      var MHP = [1, 1, 2, 2, 2, 3, 3, 3];
+
+      function mkMons() {
+        var k = S.lv, hp = MHP[k];
+        var a = [{ k: k, s: 1, x: 660, y: GY - (50 + (k % 4) * 18) - 36, hp: hp, max: hp, state: "idle", vx: 0, vy: 0, rot: 0, spin: 0, flash: 0, lh: -1 }];
+        var n = Math.min(3, 1 + Math.floor(k / 3)), xs = [600, 550, 420], ks = [(k + 1) % 8, (k + 3) % 8, (k + 5) % 8];
+        for (var i = 0; i < n; i++) {
+          var sc = 0.62, ph = 40 + i * 25;
+          a.push({ k: ks[i], s: sc, x: xs[i], y: GY - ph - 36 * sc, hp: 1, max: 1, state: "idle", vx: 0, vy: 0, rot: 0, spin: 0, flash: 0, lh: -1 });
+        }
+        return a;
+      }
+
+      /* ===== rintangan kayu ===== */
+      function mkWoods() {
+        var k = S.lv, B = S.B, a = [];
+        var post = function (x, h) { return { x: x - 8, y: GY - h, w: 16, h: h, hp: 2, max: 2, cd: 0, dead: false, t: "post" }; };
+        a.push(post(B ? 370 : 380, 70 + (k % 4) * 20));
+        if (k >= 1 || B) a.push(post(B ? 445 : 494, 50 + ((k + 1) % 3) * 28));
+        if (k >= 3 || B) a.push({ x: B ? 440 : 420, y: GY - 255, w: 80, h: 16, hp: 3, max: 3, cd: 0, dead: false, t: "beam" });
+        return a;
+      }
+
+      function drawWood(w) {
+        if (w.dead) return;
+        var dmg = w.hp < w.max;
+        ctx.save();
+        if (w.t === "beam") {
+          ctx.strokeStyle = "#6b4a2a";
+          ctx.lineWidth = 3;
+          [w.x + 12, w.x + w.w - 12].forEach(function (x) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, w.y); ctx.stroke();
+          });
+        }
+        rr(w.x, w.y, w.w, w.h, 3);
+        ctx.fillStyle = dmg ? "#a06f3e" : "#c18a4f";
+        ctx.fill();
+        ctx.strokeStyle = "#5a3a1a";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        rr(w.x, w.y, w.w, w.h, 3);
+        ctx.save();
+        ctx.clip();
+        ctx.strokeStyle = "rgba(90,58,26,.45)";
+        ctx.lineWidth = 1.2;
+        if (w.t === "post") {
+          for (var y = w.y + 10; y < w.y + w.h; y += 14) {
+            ctx.beginPath(); ctx.moveTo(w.x + 2, y); ctx.quadraticCurveTo(w.x + w.w / 2, y - 4, w.x + w.w - 2, y); ctx.stroke();
+          }
+        } else {
+          for (var x = w.x + 10; x < w.x + w.w; x += 14) {
+            ctx.beginPath(); ctx.moveTo(x, w.y + 2); ctx.quadraticCurveTo(x + 4, w.y + w.h / 2, x, w.y + w.h - 2); ctx.stroke();
+          }
+        }
+        if (dmg) {
+          ctx.strokeStyle = "#3b2410";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          var cx = w.x + w.w / 2, cy = w.y + w.h / 2;
+          ctx.moveTo(cx - 8, cy - 10); ctx.lineTo(cx + 3, cy - 2); ctx.lineTo(cx - 4, cy + 6); ctx.lineTo(cx + 7, cy + 14);
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function mkCrates() {
+        var L = S.L, B = S.B;
+        S.crates = S.opts.map(function (o, i) {
+          var h = 30 + L.h[i];
+          return { x: (B ? 410 : 450) + i * (B ? 70 : 88), y: GY - h - 32, o: o, L: "ABCD"[i], state: "idle", vx: 0, vy: 0, rot: 0, spin: 0, mark: null };
+        });
+      }
+
+      function openQuiz() {
+        S.phase = "quiz"; S.mons = []; S.shots = SHOTS; S.hit = null;
+        S.time = S.tmax; S.timeUp = false; S.sec = null; S.score += 100; S.banner = 2.2;
+        mkCrates(); resetBird(); qpanel(); hud(); tick(); sfx("ok");
+      }
+
+      function monsterFail() {
+        S.mode = "modal"; S.lives--; S.score = Math.max(0, S.score - 50); S.boostNext = S.boost;
+        sfx("bad"); hud();
+        var over = S.lives <= 0;
+        setTimeout(function () {
+          view('<div class="card"><h2>Monster belum kalah</h2><div class="fb bad"><b>Tembakan habis. Nyawa −1, skor −50</b></div><p>' + (over ? "Nyawa habis." : "Coba lagi: perbaiki bidikanmu, atau manfaatkan Mode Super untuk tembakan lebih kuat.") + '</p><button class="btn" id="n">' + (over ? "Lanjut" : "Coba lagi") + '</button></div>');
+          bind("n", function () { sfx(); if (over) gameOver(); else level(); });
+        }, 300);
+      }
+
+      function drawMon(m) {
+        var k = m.k, M = MON[k], sc = m.s || 1;
+        if (m.state === "idle") {
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillRect(m.x - 24 * sc, m.y + 36 * sc, 48 * sc, GY - m.y - 36 * sc);
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillRect(m.x - 24 * sc, m.y + 36 * sc, 6 * sc, GY - m.y - 36 * sc);
+        }
+        ctx.save();
+        ctx.translate(m.x, m.y + (m.state === "idle" ? Math.sin(S.t * 3) * 2 : 0));
+        ctx.rotate(m.rot);
+        ctx.scale(sc, sc);
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.fillStyle = M.d;
+        ctx.strokeStyle = M.d;
+        ctx.lineWidth = 3;
+        if (k === 0) {
+          [-1, 1].forEach(function (sx) {
+            ctx.save(); ctx.scale(sx, 1);
+            ctx.beginPath(); ctx.moveTo(34, -6); ctx.lineTo(64, -30); ctx.lineTo(56, 0); ctx.lineTo(64, 22); ctx.lineTo(34, 14); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(18, -34); ctx.lineTo(22, -54); ctx.lineTo(30, -30); ctx.closePath(); ctx.fill();
+            ctx.restore();
+          });
+        } else if (k === 1) {
+          ctx.strokeStyle = "#f87171";
+          for (var i = 0; i < 8; i++) {
+            var a = i * 0.785 + S.t;
+            ctx.beginPath(); ctx.moveTo(Math.cos(a) * 46, Math.sin(a) * 46); ctx.lineTo(Math.cos(a) * 56, Math.sin(a) * 56); ctx.stroke();
+          }
+        } else if (k === 2) {
+          ctx.beginPath(); ctx.moveTo(0, -36); ctx.lineTo(0, -50); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, -57, 8, 0, 6.28); ctx.fillStyle = "#94a3b8"; ctx.fill(); ctx.stroke();
+        } else if (k === 3) {
+          ctx.beginPath(); ctx.moveTo(-4, -36); ctx.lineTo(-12, -56); ctx.lineTo(-2, -50); ctx.lineTo(-6, -68); ctx.lineTo(12, -46); ctx.lineTo(2, -52); ctx.lineTo(6, -36); ctx.closePath();
+          ctx.fillStyle = "#ffd23f"; ctx.fill(); ctx.strokeStyle = "#a16207"; ctx.stroke();
+        } else if (k === 4) {
+          [-18, 0, 18].forEach(function (dx, i) {
+            ctx.beginPath(); ctx.moveTo(dx - 10, -32); ctx.lineTo(dx, -58 - Math.sin(S.t * 8 + i) * 5); ctx.lineTo(dx + 10, -32); ctx.closePath();
+            ctx.fillStyle = i === 1 ? "#ffd23f" : "#ff6a00"; ctx.fill();
+          });
+        } else if (k === 5) {
+          ctx.beginPath(); ctx.arc(-46, 10, 14, 0, 6.28); ctx.fillStyle = "#94a3b8"; ctx.fill(); ctx.stroke();
+          ctx.save(); ctx.translate(-46, 10); ctx.rotate(S.t);
+          for (var g = 0; g < 6; g++) { ctx.rotate(1.047); ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(20, 0); ctx.lineWidth = 5; ctx.stroke(); }
+          ctx.restore();
+          ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -36); ctx.lineTo(10, -54); ctx.stroke();
+        } else if (k === 6) {
+          rr(-5, -58, 10, 24, 3); ctx.fillStyle = "#ef4444"; ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, -60, 9, 0, 6.28); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 3.5;
+          [48, 58, 68].forEach(function (r) { ctx.beginPath(); ctx.arc(0, 0, r, -0.6, 0.6); ctx.stroke(); });
+        }
+        rr(-36, -36, 72, 72, 24); ctx.fillStyle = M.c; ctx.fill(); ctx.strokeStyle = M.d; ctx.lineWidth = 3; ctx.stroke();
+        if (m.flash > 0) {
+          ctx.globalAlpha = 0.6; rr(-36, -36, 72, 72, 24); ctx.fillStyle = "#fff"; ctx.fill(); ctx.globalAlpha = 1;
+        }
+        [-14, 14].forEach(function (ex) {
+          ctx.beginPath(); ctx.arc(ex, -8, 9, 0, 6.28); ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = "#111"; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.beginPath(); ctx.arc(ex - 2, -7, 4, 0, 6.28); ctx.fillStyle = m.state === "dead" ? "#555" : "#e11d48"; ctx.fill();
+        });
+        ctx.strokeStyle = "#111"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(-26, -24); ctx.lineTo(-6, -15); ctx.moveTo(26, -24); ctx.lineTo(6, -15); ctx.stroke();
+        rr(-16, 12, 32, 14, 4); ctx.fillStyle = "#111"; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-16, 12);
+        for (var q = 1; q <= 4; q++) ctx.lineTo(-16 + q * 8, 12 + (q % 2 ? 8 : 0));
+        ctx.lineTo(16, 12); ctx.closePath(); ctx.fillStyle = "#fff"; ctx.fill();
+        ctx.restore();
+        if (m.state === "idle") {
+          var tw = m.max * 24, x0 = m.x - tw / 2;
+          for (var j = 0; j < m.max; j++) {
+            rr(x0 + j * 24 + 1, m.y - 82 * sc, 22, 8, 4);
+            ctx.fillStyle = j < m.hp ? "#ef4444" : "#475569";
+            ctx.fill();
+          }
+        }
+      }
+
+      /* ===== BOS: Raja Korsleting ===== */
+      var BL = { h: [40, 0, 70, 20], w: 160 };
+      var BQ = [
+        { q: "Sensor ultrasonik membaca jarak kain tebal atau spons dengan hasil tidak stabil. Penyebab paling mungkin?", o: ["Permukaan lunak menyerap gelombang suara sehingga pantulannya lemah", "Kain memancarkan gelombang ultrasonik sendiri", "Kain mengubah frekuensi sensor menjadi 40 MHz", "Sensor hanya bisa mengukur benda logam"], e: "Sensor ultrasonik bergantung pada pantulan gelombang suara. Bahan lunak seperti kain, spons, atau permukaan miring menyerap atau membelokkan gelombang sehingga echo lemah atau hilang dan bacaan jadi tidak stabil." },
+        { q: "LDR GL5528 dipasang di sisi 5 V dan resistor tetap 10 kΩ di sisi GND; output diambil dari titik tengah. Saat ruangan makin terang, tegangan output …", o: ["Naik", "Turun", "Tetap", "Menjadi negatif"], e: "Saat terang, resistansi LDR turun sehingga porsi tegangan pada resistor tetap (ke GND) membesar. Vout = 5 V × Rtetap / (RLDR + Rtetap), jadi tegangan output naik." },
+        { q: "Servo SG90 bergetar dan mikrokontroler sering reset saat servo bergerak. Solusi yang paling tepat?", o: ["Beri catu 5 V terpisah dan sambungkan GND bersama", "Sambungkan sinyal servo ke 12 V", "Ganti kabel sinyal dengan resistor 1 MΩ", "Putus kabel GND servo"], e: "Servo menarik arus lonjakan saat bergerak sehingga tegangan papan mikrokontroler bisa jatuh. Gunakan catu 5 V terpisah dan satukan GND agar sinyal punya acuan yang sama." },
+        { q: "Beban ingin menyala hanya saat koil relay diaktifkan. Kabel beban dipasang ke terminal …", o: ["COM dan NO", "COM dan NC", "NO dan NC", "VCC dan GND koil"], e: "NO (Normally Open) tersambung ke COM hanya saat relay aktif. Beban bertegangan jaringan berbahaya, jadi pengerjaannya harus dengan pengawasan dan isolasi yang benar." },
+        { q: "Mengapa suhu dari NTC 103 dihitung dengan persamaan Beta atau Steinhart-Hart, bukan garis lurus?", o: ["Hubungan resistansi dan suhu NTC nonlinier (mendekati eksponensial)", "Resistansi NTC tidak pernah berubah", "NTC hanya mengukur suhu 25 °C", "Garis lurus hanya berlaku untuk tegangan AC"], e: "Resistansi NTC turun secara nonlinier terhadap suhu. Persamaan Beta atau Steinhart-Hart memodelkan kurva itu sehingga konversi resistansi ke suhu lebih akurat." },
+        { q: "Sensor HW-201 sering salah mendeteksi di bawah sinar matahari langsung. Penyebab paling mungkin?", o: ["Sinar matahari mengandung infrared yang mengganggu fotodioda", "Matahari mematikan LED infrared", "Sinar matahari menaikkan resistansi koil", "HW-201 hanya bekerja dengan gelombang suara"], e: "Sinar matahari mengandung banyak radiasi infrared yang dapat membanjiri fotodioda penerima sehingga sensor mengira ada pantulan. Hindari cahaya langsung atau beri penghalang." },
+        { q: "Buzzer piezo pasif disambung ke 5 V DC tanpa sinyal frekuensi. Hasilnya?", o: ["Hanya berbunyi “tek” singkat atau diam", "Berbunyi nada tinggi terus-menerus", "Berubah menjadi buzzer aktif", "Resistansinya jadi nol"], e: "Buzzer pasif tidak punya osilator internal. Tegangan DC konstan hanya menggerakkan diafragma sekali. Beri sinyal bergelombang (mis. tone() di Arduino) agar berbunyi terus." },
+        { q: "Piezo baut diketuk dan menghasilkan lonjakan tegangan singkat. Cara membacanya yang tepat?", o: ["Pin analog dengan rangkaian pembatas tegangan", "Pin PWM sebagai output", "Langsung ke pin 5 V", "Ke pin RESET"], e: "Piezo menghasilkan pulsa tegangan singkat yang bisa melebihi 5 V. Gunakan rangkaian pembatas tegangan sesuai batas ADC. Resistor paralel membantu membuang muatan, tetapi tidak menjamin batas tegangan input." }
+      ];
+      BQ.forEach(function (q, i) { q.topic = ["Sensor Ultrasonik", "LDR", "Servo", "Relay", "NTC", "Sensor Infrared", "Buzzer", "Piezo"][i]; });
+      BQ = BQ.concat([
+        { topic: "Hukum Ohm", q: "Resistor 1 kΩ diberi tegangan 5 V. Arusnya berapa?", o: ["5 mA", "50 mA", "0,5 mA", "5 A"], e: "I = V/R = 5/1000 A = 5 mA." },
+        { topic: "Hukum Ohm", q: "Resistor 220 Ω dialiri arus 10 mA. Tegangannya berapa?", o: ["2,2 V", "22 V", "0,22 V", "220 V"], e: "V = I × R = 0,01 × 220 = 2,2 V." },
+        { topic: "Resistor", q: "Dua resistor 100 Ω dan 220 Ω disusun seri. Total hambatannya …", o: ["320 Ω", "120 Ω", "68,75 Ω", "22000 Ω"], e: "Hambatan seri dijumlahkan: 100 + 220 = 320 Ω." },
+        { topic: "Resistor", q: "Dua resistor identik 100 Ω disusun paralel. Total hambatannya …", o: ["50 Ω", "100 Ω", "200 Ω", "10000 Ω"], e: "Dua resistor identik paralel memiliki hambatan setengah nilai satu resistor." },
+        { topic: "Resistor", q: "Gelang resistor cokelat-hitam-merah-emas menunjukkan …", o: ["1 kΩ ±5%", "100 Ω ±5%", "10 kΩ ±5%", "1 kΩ ±10%"], e: "Cokelat=1, hitam=0, merah=×100, emas=±5%." },
+        { topic: "LED", q: "LED 2 V dipasang pada sumber 5 V. Untuk arus 10 mA, resistor seri ideal adalah …", o: ["300 Ω", "30 Ω", "500 Ω", "200 Ω"], e: "R = (5 − 2)/0,01 = 300 Ω." },
+        { topic: "Kapasitor", q: "Kapasitor 10 µF dan 20 µF dirangkai paralel. Kapasitansi total …", o: ["30 µF", "6,67 µF", "10 µF", "200 µF"], e: "Kapasitansi paralel dijumlahkan." },
+        { topic: "Kapasitor", q: "Dua kapasitor identik 100 µF dirangkai seri. Kapasitansi total ideal …", o: ["50 µF", "100 µF", "200 µF", "10000 µF"], e: "Dua kapasitor identik seri menghasilkan setengah nilai masing-masing." },
+        { topic: "RC", q: "Resistor 10 kΩ dan kapasitor 100 µF membentuk rangkaian RC. Konstanta waktu …", o: ["1 s", "0,1 s", "10 s", "100 s"], e: "τ = RC = 10000 × 0,0001 = 1 detik." },
+        { topic: "Dioda", q: "Penyearah jembatan satu fase konvensional menggunakan berapa dioda?", o: ["4", "1", "2", "6"], e: "Empat dioda mengarahkan kedua setengah siklus AC ke polaritas keluaran yang sama." },
+        { topic: "Dioda", q: "Dioda flyback paralel pada koil relay DC bertujuan …", o: ["Membatasi lonjakan tegangan induktif", "Memperbesar tegangan koil", "Mengubah relay menjadi sensor", "Meningkatkan frekuensi sumber"], e: "Saat koil dimatikan, dioda memberi jalur arus induktif dan membatasi lonjakan tegangan." },
+        { topic: "Transistor", q: "Pada BJT NPN sebagai saklar sisi rendah, emitor biasanya terhubung ke …", o: ["Ground", "Tegangan positif langsung", "Keluaran sensor analog saja", "Basis"], e: "Pada konfigurasi sisi rendah yang umum, emitor NPN berada pada ground." },
+        { topic: "MOSFET", q: "Parameter yang terutama mengendalikan kanal MOSFET adalah …", o: ["Tegangan gate terhadap source", "Arus drain saja", "Tegangan resistor sembarang", "Frekuensi suara"], e: "VGS mengendalikan terbentuknya kanal pada MOSFET." },
+        { topic: "Induktor", q: "Apa yang ditentang oleh induktor ideal?", o: ["Perubahan arus", "Arus DC tetap selamanya", "Cahaya", "Perubahan suhu lingkungan"], e: "Tegangan induktor mengikuti v=L di/dt, sehingga perubahan arus menimbulkan tegangan." },
+        { topic: "Transformator", q: "Trafo ideal memiliki 1000 lilitan primer, 500 sekunder, dan masukan AC 12 V. Keluaran …", o: ["6 V", "24 V", "12 V", "3 V"], e: "Vs/Vp = Ns/Np = 500/1000; Vs = 6 V." },
+        { topic: "Daya", q: "Beban 5 V menarik arus 200 mA. Daya listriknya …", o: ["1 W", "0,1 W", "10 W", "1000 W"], e: "P = V × I = 5 × 0,2 = 1 W." },
+        { topic: "Pembagi tegangan", q: "Dua resistor sama besar disusun seri pada 10 V. Tegangan tengah tanpa beban …", o: ["5 V", "10 V", "0 V", "20 V"], e: "Pembagi tegangan dengan dua resistor sama menghasilkan setengah tegangan masuk." },
+        { topic: "IC", q: "Kapasitor decoupling dekat pin catu IC berfungsi …", o: ["Mengurangi gangguan tegangan lokal", "Menyimpan kode program", "Mengubah pin menjadi antena", "Menaikkan clock tanpa batas"], e: "Kapasitor decoupling menyediakan arus transien lokal dan membantu meredam gangguan catu." },
+        { topic: "Op-amp", q: "Penguat non-inverting ideal dengan Rf=9 kΩ dan Rg=1 kΩ memiliki gain …", o: ["10", "9", "−9", "1"], e: "Gain non-inverting = 1 + Rf/Rg = 10." },
+        { topic: "Sensor", q: "LDR dipasang ke VCC dan resistor tetap ke GND. Saat makin terang, Vout tanpa beban …", o: ["Naik", "Turun", "Tetap", "Selalu nol"], e: "Resistansi LDR turun sehingga tegangan pada resistor bawah naik." },
+        { topic: "Relay", q: "Kontak COM dan NC relay normal terhubung ketika …", o: ["Koil tidak aktif", "Koil aktif saja", "Koil selalu putus", "Kontak selalu terbuka"], e: "NC berarti normally closed, yakni tertutup ketika relay tidak diaktifkan." },
+        { topic: "PWM", q: "PWM 50% dengan level 0 V dan 5 V memiliki tegangan rata-rata ideal …", o: ["2,5 V", "5 V", "0 V", "10 V"], e: "Rata-rata = duty cycle × amplitudo = 0,5 × 5 V." },
+        { topic: "LED", q: "Jika arus LED melebihi rating, risiko utamanya adalah …", o: ["LED terlalu panas dan rusak", "LED menjadi resistor ideal", "Tegangan LED selalu nol", "LED menghasilkan energi tanpa batas"], e: "Arus berlebih dapat menimbulkan panas yang merusak LED." },
+        { topic: "Sensor", q: "ADC ideal 10 bit menghasilkan berapa kemungkinan kode?", o: ["1024", "100", "512", "2048"], e: "Jumlah kode ADC ideal = 2^10 = 1024, dari 0 sampai 1023." }
+      ]);
+
+      function bossQ() {
+        if (!S.bq || !S.bq.length) S.bq = shuffle(BQ);
+        return S.bq.pop();
+      }
+
+      function bossIntro() {
+        S.lv = 8; S.bhp = 100; S.bd = 100; sfx("boss");
+        view('<div class="card"><h2>Bos: Raja Korsleting</h2><p>Raja Korsleting menghalangi jalan menuju rangkaian utama! Peti jawaban berada di depannya.</p><ol><li>Jawaban benar: HP bos berkurang <b>20%</b>.</li><li>Jawaban salah: nyawa −1, skor −50, dan bos pulih <b>10%</b>.</li><li>Soal bos lebih sulit, waktunya <b>' + BTIME + ' detik</b> per soal.</li></ol><button class="btn" id="n">Lawan Bos!</button></div>');
+        bind("n", function () { sfx(); level(); });
+      }
+
+      function boss() {
+        var hurt = S.bflash > 0 && S.hit && S.hit.o.c, x = 700 + (hurt ? Math.sin(S.t * 70) * 5 : 0);
+        S.bd = S.bd == null ? S.bhp : S.bd + (S.bhp - S.bd) * 0.08;
+        ctx.save(); ctx.translate(x, GY); ctx.lineJoin = "round"; ctx.lineCap = "round";
+        ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(0, 0, 86, 10, 0, 0, 6.28); ctx.fill();
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(-72, -120); ctx.lineTo(-96, -80 + Math.sin(S.t * 3) * 6); ctx.moveTo(72, -120); ctx.lineTo(96, -84 - Math.sin(S.t * 3) * 6); ctx.stroke();
+        ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 4; ctx.fillStyle = "#3b4a5c"; rr(-72, -200, 144, 196, 22); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-44, -200); ctx.lineTo(-52, -232); ctx.lineTo(-24, -214); ctx.lineTo(0, -240); ctx.lineTo(24, -214); ctx.lineTo(52, -232); ctx.lineTo(44, -200); ctx.closePath();
+        ctx.fillStyle = "#fbbf24"; ctx.fill(); ctx.strokeStyle = "#a16207"; ctx.stroke();
+        var j = Math.sin(S.t * 14) * 5;
+        ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-8, -244); ctx.lineTo(-2 + j, -254); ctx.lineTo(4, -248); ctx.lineTo(10 - j, -260); ctx.stroke();
+        ctx.save(); rr(-50, -80, 100, 34, 6); ctx.fillStyle = "#fbbf24"; ctx.fill(); ctx.clip(); ctx.fillStyle = "#1e293b";
+        for (var i = -60; i < 60; i += 26) { ctx.beginPath(); ctx.moveTo(i, -80); ctx.lineTo(i + 13, -80); ctx.lineTo(i - 3, -46); ctx.lineTo(i - 16, -46); ctx.closePath(); ctx.fill(); }
+        ctx.restore();
+        [-28, 28].forEach(function (ex) {
+          ctx.beginPath(); ctx.arc(ex, -150, 17, 0, 6.28); ctx.fillStyle = hurt ? "#fff" : "#ff3b3b"; ctx.fill(); ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 3; ctx.stroke();
+          ctx.beginPath(); ctx.arc(ex - 4, -150, 6, 0, 6.28); ctx.fillStyle = "#111"; ctx.fill();
+        });
+        ctx.strokeStyle = "#111"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-50, -180); ctx.lineTo(-12, -163); ctx.moveTo(50, -180); ctx.lineTo(12, -163); ctx.stroke();
+        rr(-34, -124, 68, 24, 5); ctx.fillStyle = "#111"; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-34, -124);
+        for (var k = 1; k <= 6; k++) ctx.lineTo(-34 + k * 11.3, -124 + (k % 2 ? 10 : 0));
+        ctx.lineTo(34, -124); ctx.closePath(); ctx.fillStyle = "#fff"; ctx.fill();
+        if (hurt) { ctx.globalAlpha = 0.5; rr(-72, -200, 144, 196, 22); ctx.fillStyle = "#fff"; ctx.fill(); ctx.globalAlpha = 1; }
+        ctx.restore();
+        var hp = Math.max(0, S.bd);
+        ctx.fillStyle = "#1e293b"; rr(620, GY - 290, 160, 14, 7); ctx.fill();
+        if (hp > 4) {
+          ctx.fillStyle = hp > 50 ? "#22c55e" : hp > 25 ? "#f59e0b" : "#ef4444";
+          rr(622, GY - 288, 156 * hp / 100, 10, 5); ctx.fill();
+        }
+        ctx.font = "bold 13px 'Segoe UI',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+        ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.strokeText("Raja Korsleting", 700, GY - 296);
+        ctx.fillStyle = "#fff"; ctx.fillText("Raja Korsleting", 700, GY - 296);
+      }
+
+      /* ===== karakter & nama ===== */
+      var CH = [
+        { n: "Volty", b: "#ef4b36", d: "#7a160c", f: "#ffd9b5", a: "bolt" },
+        { n: "Resisto", b: "#3fae4b", d: "#14591c", f: "#e6f6c8", a: "band" },
+        { n: "Capo", b: "#2f9fe8", d: "#0f4f80", f: "#d8f0ff", a: "cap" },
+        { n: "Logico", b: "#8b5cf6", d: "#41208f", f: "#eadcff", a: "tri" },
+        { n: "Lumino", b: "#ffcf2e", d: "#9a6a00", f: "#fff4c2", a: "bulb" }
+      ];
+
+      function ld(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function sv(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      S.ci = Math.min(CH.length - 1, Math.max(0, +ld("ebc-ci") || 0));
+      S.name = (ld("ebc-name") || "").slice(0, 12);
+
+      function esc(t) {
+        return String(t).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      function pname() { return S.name || CH[S.ci].n; }
+
+      var ICO = {
+        pad: '<svg class="ico" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>',
+        musOn: '<svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+        musOff: '<svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="2" x2="22" y1="2" y2="22"/></svg>',
+        sndOn: '<svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+        sndOff: '<svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>',
+        star: '<svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+        heartFull: '<svg class="ico" style="fill:currentColor" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+        heartEmpty: '<svg class="ico" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+        clock: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+        target: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+        bolt: '<svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+        bird: '<svg class="ico" viewBox="0 0 24 24"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3"/><path d="M14 17.75V21"/><path d="M7 18a6 6 0 0 0 3.84-10.61"/></svg>',
+        fs: '<svg class="ico" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>'
+      };
+
+      function updateAudioLabels() {
+        var muHud = $("ebc-mu"), muMenu = $("ebc-mus");
+        if (muHud) {
+          muHud.innerHTML = music ? ICO.musOn : ICO.musOff;
+          muHud.setAttribute("aria-label", music ? "Matikan musik latar" : "Nyalakan musik latar");
+          muHud.title = music ? "Musik nyala" : "Musik mati";
+        }
+        if (muMenu) {
+          muMenu.innerHTML = music ? ICO.musOn + " Musik: Nyala" : ICO.musOff + " Musik: Mati";
+        }
+
+        var sndHud = $("ebc-hsnd"), sndMenu = $("ebc-snd");
+        if (sndHud) {
+          sndHud.innerHTML = sound ? ICO.sndOn : ICO.sndOff;
+          sndHud.setAttribute("aria-label", sound ? "Matikan efek suara" : "Nyalakan efek suara");
+          sndHud.title = sound ? "Efek suara nyala" : "Efek suara senyap";
+        }
+        if (sndMenu) {
+          sndMenu.innerHTML = sound ? ICO.sndOn + " Suara" : ICO.sndOff + " Senyap";
+        }
+      }
+
+      function toggleMusic() {
+        music = !music;
+        if (music && S.mode !== "idle") musicStart();
+        else musicStop();
+        updateAudioLabels();
+      }
+
+      function toggleSound() {
+        sound = !sound;
+        if (sound) sfx("beep");
+        updateAudioLabels();
+      }
+
+      function canFullscreen() {
+        return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled || root.requestFullscreen);
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            if (root.requestFullscreen) root.requestFullscreen();
+            else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+          } else {
+            if (document.exitFullscreen) document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          }
+        } catch (e) {}
+      }
+
+      function pickUI() {
+        var p = $("ebc-pk");
+        if (!p) return;
+        p.innerHTML = CH.map(function (h, i) {
+          return '<button type="button" class="pk' + (i === S.ci ? " on" : "") + '" aria-label="Pilih karakter ' + h.n + '" aria-pressed="' + (i === S.ci ? "true" : "false") + '"><canvas width="72" height="72"></canvas>' + h.n + "</button>";
+        }).join("");
+        [].forEach.call(p.querySelectorAll(".pk"), function (b, i) {
+          bird(36, 42, 18, false, b.firstChild.getContext("2d"), CH[i]);
+          b.onclick = function () {
+            S.ci = i;
+            sv("ebc-ci", i);
+            var nm = $("ebc-nm");
+            if (nm) nm.placeholder = CH[i].n;
+            sfx("grab");
+            pickUI();
+          };
+        });
+      }
+
+      function shuffle(a) {
+        a = a.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1)), t = a[i];
+          a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function focusGame() {
+        if (window.parent !== window) {
+          try {
+            var fr = window.parent.document.getElementById("game-frame");
+            if (fr) fr.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          } catch (e) {}
+        }
+      }
+
+      function view(html) {
+        game.hidden = true;
+        scr.hidden = false;
+        scr.innerHTML = html;
+        if (S.mode !== "idle") focusGame();
+        notifyResize();
+      }
+
+      function bind(id, fn) { var b = $(id); if (b) b.onclick = fn; }
+
+      function home() {
+        musicStop();
+        S.mode = "idle";
+        view(
+          '<div class="card">' +
+            '<div class="menu-head">' +
+              '<h1>' + ICO.pad + " Electronics Bird Challenge</h1>" +
+              '<span class="best-badge">' + ICO.star + " Skor Terbaik: " + getBest() + "</span>" +
+            "</div>" +
+            '<p class="mute">Pilih karakter burung, beri nama, lalu jawab kuis elektronika dengan menembakkan ketapel ke peti jawaban. Terdiri dari 8 level + 1 bos dengan 64 soal acak.</p>' +
+            '<div class="menu-grid">' +
+              '<div><label class="mute" for="ebc-nm">Nama burung (maks. 12 huruf)</label><input class="inp" id="ebc-nm" maxlength="12" autocomplete="off" value="' + esc(S.name) + '" placeholder="' + CH[S.ci].n + '"></div>' +
+            "</div>" +
+            '<div class="mute">Pilih karakter burung</div>' +
+            '<div class="pick" id="ebc-pk"></div>' +
+            '<div class="row">' +
+              '<button type="button" class="btn" id="a">Mulai Main</button>' +
+              '<button type="button" class="btn ghost" id="b">Petunjuk</button>' +
+              '<button type="button" class="btn ghost" id="ebc-snd"></button>' +
+              '<button type="button" class="btn ghost" id="ebc-mus"></button>' +
+            "</div>" +
+          "</div>"
+        );
+        $("ebc-nm").oninput = function () {
+          S.name = this.value.trim().slice(0, 12);
+          sv("ebc-name", S.name);
+        };
+        pickUI();
+        updateAudioLabels();
+        bind("a", start);
+        bind("b", help);
+        bind("ebc-snd", toggleSound);
+        bind("ebc-mus", toggleMusic);
+      }
+
+      function help() {
+        view(
+          '<div class="card">' +
+            "<h2>Petunjuk Bermain</h2>" +
+            "<ol>" +
+              "<li>Tiap level dimulai dengan <b>monster utama dan anak buahnya</b>. Kalahkan semuanya agar pertanyaan terbuka (+100 poin). Jika tembakan monster habis, nyawa berkurang 1 dan level diulang. <b>Dinding batu</b> memantulkan burung, sedangkan <b>papan kayu</b> retak lalu patah terkena tembakan.</li>" +
+              "<li><b>Tarik</b> burung ke belakang dari ketapel (geser jari atau mouse), lalu <b>lepas</b> untuk meluncur. Titik-titik menunjukkan perkiraan arah lintasan.</li>" +
+              "<li>Baca pertanyaan, lalu bidik dan tembak <b>peti</b> jawaban A, B, C, atau D yang menurutmu benar.</li>" +
+              "<li>Setiap soal memiliki batas waktu <b>" + TIME + " detik</b> (" + BTIME + " detik di level bos) dan <b>" + SHOTS + " tembakan</b>.</li>" +
+              "<li><b>Peti benar:</b> +200 poin, bonus +50 per sisa tembakan, dan <b>Mode Super</b> aktif di level berikutnya (tembakan 20% lebih kuat, burung lebih besar).</li>" +
+              "<li><b>Peti salah</b>, tembakan habis, atau waktu habis: nyawa −1 dan skor −50. Jika nyawa habis, permainan berakhir.</li>" +
+            "</ol>" +
+            '<div class="row"><button type="button" class="btn" id="a">Mulai Main</button><button type="button" class="btn ghost" id="b">Kembali</button></div>' +
+          "</div>"
+        );
+        bind("a", start);
+        bind("b", home);
+      }
+
+      function start() {
+        sfx();
+        musicStep = 0;
+        S.lv = 0; S.score = 0; S.lives = LIVES; S.boostNext = false;
+        S.runQ = shuffle(Q).slice(0, 8);
+        S.bq = shuffle(BQ);
+        level();
+        musicStart();
+      }
+
+      function level() {
+        var B = S.lv >= 8, q = B ? bossQ() : S.runQ[S.lv], L = B ? BL : LAY[S.lv];
+        var opts = shuffle(q.o.map(function (t, k) { return { t: t, c: k === 0 }; }));
+        S.opts = opts; S.q = q; S.boost = !!S.boostNext; S.boostNext = false;
+        S.shots = SHOTS; S.hit = null; S.parts = [];
+        S.tmax = B ? BTIME : TIME; S.time = S.tmax; S.timeUp = false; S.sec = null;
+        S.L = L; S.B = B; S.crates = []; S.mons = []; S.woods = mkWoods(); S.banner = 0; S.phase = "quiz";
+        if (B) mkCrates();
+        else { S.phase = "monster"; S.mons = mkMons(); S.mshots = MSHOTS + S.mons.length - 1; S.shots = S.mshots; }
+        S.walls = L.w ? [{ x: 310, y: GY - L.w, w: 30, h: L.w }] : [];
+        scr.hidden = true;
+        game.hidden = false;
+        resetBird();
+        hud();
+        tick();
+        qpanel();
+        focusGame();
+        notifyResize();
+      }
+
+      function qpanel() {
+        var B = S.B, q = S.q, opts = S.opts;
+        if (S.phase === "monster") {
+          $("ebc-q").innerHTML = '<span class="q-topic">Level ' + (S.lv + 1) + " · " + esc(S.q.topic) + "</span><b>Kalahkan " + esc(MON[S.lv].n) + " dan " + (S.mons.length - 1) + " anak buahnya agar pertanyaan terbuka!</b>";
+          $("ebc-lg").innerHTML = "";
+          notifyResize();
+          return;
+        }
+        $("ebc-q").innerHTML = '<span class="q-topic">' + (B ? "Bos Raja Korsleting · HP " + S.bhp + "%" : "Level " + (S.lv + 1) + " · " + esc(S.q.topic)) + "</span><b>" + esc(q.q) + "</b>";
+        $("ebc-lg").innerHTML = opts.map(function (o, i) {
+          return "<div><b>" + "ABCD"[i] + "</b><span>" + esc(o.t) + "</span></div>";
+        }).join("");
+        notifyResize();
+      }
+
+      function hud() {
+        var hearts = "";
+        for (var hi = 0; hi < LIVES; hi++) hearts += (hi < S.lives ? ICO.heartFull : ICO.heartEmpty);
+        var fsBtn = canFullscreen() ? '<button type="button" class="pill pill-btn" id="ebc-fs" aria-label="Layar penuh" title="Layar penuh">' + ICO.fs + "</button>" : "";
+
+        $("ebc-hud").innerHTML =
+          '<div class="hud-group">' +
+            '<span class="pill">' + ICO.bird + " " + esc(pname()) + " · " + (S.lv >= 8 ? "Bos" : "Lv " + (S.lv + 1) + "/8") + (S.phase === "monster" ? " · Monster" : "") + "</span>" +
+            '<span class="pill">' + ICO.star + " " + S.score + "</span>" +
+            '<span class="pill" style="color:var(--bad)" aria-label="Nyawa tersisa ' + S.lives + '">' + hearts + "</span>" +
+            '<span class="pill">' + ICO.clock + ' <span id="ebc-tt">' + (S.phase === "monster" ? "–" : Math.ceil(S.time)) + "</span> dtk</span>" +
+            '<span class="pill">' + ICO.target + " Tembakan: " + S.shots + "</span>" +
+            (S.boost ? '<span class="pill hot">' + ICO.bolt + " Mode Super</span>" : "") +
+          "</div>" +
+          '<div class="hud-group">' +
+            '<button type="button" class="pill pill-btn" id="ebc-hsnd"></button>' +
+            '<button type="button" class="pill pill-btn" id="ebc-mu"></button>' +
+            fsBtn +
+            '<button type="button" class="pill pill-btn" id="ebc-exit">Keluar</button>' +
+          "</div>";
+
+        updateAudioLabels();
+        bind("ebc-hsnd", toggleSound);
+        bind("ebc-mu", toggleMusic);
+        if ($("ebc-fs")) bind("ebc-fs", toggleFullscreen);
+        bind("ebc-exit", function () {
+          if (confirm("Keluar dari permainan? Skor sesi ini tidak disimpan.")) home();
+        });
+        $("ebc-pg").style.width = (S.lv >= 8 ? (100 - S.bhp) : (S.lv / 8) * 100) + "%";
+      }
+
+      function resetBird() {
+        S.b = { x: AX, y: AY, vx: 0, vy: 0, r: S.boost ? 19 : 14, t: 0, g: false, s: 0 };
+        S.mode = "aim"; S.mhit = false; drag = false;
+      }
+
+      /* ===== input ketapel (mouse & touch) ===== */
+      function pos(e) {
+        var r = cv.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+      }
+
+      function pull(p) {
+        var dx = p.x - AX, dy = p.y - AY, d = Math.hypot(dx, dy);
+        if (d > MAXP) { dx *= MAXP / d; dy *= MAXP / d; }
+        S.b.x = AX + dx;
+        S.b.y = Math.min(AY + dy, GY - S.b.r);
+        var n = Date.now();
+        if (n - (S.ls || 0) > 90) { S.ls = n; tone(140 + Math.min(d, MAXP) * 5, 0.08, "triangle"); }
+      }
+
+      cv.addEventListener("pointerdown", function (e) {
+        if (S.mode !== "aim") return;
+        var p = pos(e);
+        if (Math.hypot(p.x - S.b.x, p.y - S.b.y) < 82) {
+          drag = true;
+          try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+          pull(p);
+          sfx("grab");
+        }
+        e.preventDefault();
+      });
+
+      cv.addEventListener("pointermove", function (e) {
+        if (drag) { pull(pos(e)); e.preventDefault(); }
+      });
+
+      function release() {
+        if (!drag) return;
+        drag = false;
+        var b = S.b;
+        if (Math.hypot(AX - b.x, AY - b.y) < 18) { b.x = AX; b.y = AY; return; }
+        var k = 8 * (S.boost ? 1.2 : 1);
+        b.vx = (AX - b.x) * k; b.vy = (AY - b.y) * k; b.t = 0;
+        S.mode = "fly"; S.sid++; sfx("launch");
+      }
+
+      cv.addEventListener("pointerup", release);
+      cv.addEventListener("pointercancel", release);
+      cv.addEventListener("lostpointercapture", release);
+
+      /* ===== fisika ===== */
+      function hitRect(b, r) {
+        var cx = Math.max(r.x, Math.min(b.x, r.x + r.w)), cy = Math.max(r.y, Math.min(b.y, r.y + r.h));
+        var dx = b.x - cx, dy = b.y - cy, d2 = dx * dx + dy * dy;
+        if (d2 < b.r * b.r) { var d = Math.sqrt(d2) || 0.001; return { nx: dx / d, ny: dy / d, pen: b.r - d }; }
+        return null;
+      }
+
+      function burst(x, y, c) {
+        for (var i = 0; i < 20; i++) {
+          var a = Math.random() * 6.28, s = 80 + Math.random() * 220;
+          S.parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80, l: 0.9, c: c });
+        }
+      }
+
+      function endShot() {
+        S.shots--; hud();
+        if (S.phase === "monster") {
+          if (S.shots <= 0) monsterFail();
+          else resetBird();
+          return;
+        }
+        if (S.timeUp) finish(false, "Waktu habis.");
+        else if (S.shots <= 0) finish(false, "Kesempatan tembakan habis.");
+        else resetBird();
+      }
+
+      function step(dt) {
+        var b = S.b;
+        if (S.mode === "fly" || S.mode === "resolve" || S.mode === "mkill") {
+          b.vy += G * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.t += dt;
+          S.walls.forEach(function (w) {
+            var h = hitRect(b, w);
+            if (h) {
+              b.x += h.nx * h.pen; b.y += h.ny * h.pen;
+              var d = b.vx * h.nx + b.vy * h.ny;
+              if (d < 0) { b.vx -= 1.4 * d * h.nx; b.vy -= 1.4 * d * h.ny; b.vx *= 0.9; sfx("boing"); }
+            }
+          });
+          S.woods.forEach(function (w) {
+            if (w.dead) return;
+            if (w.cd > 0) w.cd -= dt;
+            var h = hitRect(b, w);
+            if (!h) return;
+            b.x += h.nx * h.pen; b.y += h.ny * h.pen;
+            if (w.cd <= 0) {
+              w.cd = 0.25; w.hp -= S.boost ? 2 : 1;
+              burst(b.x, b.y, "#c08a52"); noise(0.14, 0.25, 500); tone(150, 0.1, "square", 90, 0.05);
+            }
+            var d = b.vx * h.nx + b.vy * h.ny;
+            if (w.hp <= 0) {
+              w.dead = true;
+              burst(w.x + w.w / 2, w.y + w.h / 2, "#b9824a");
+              burst(w.x + w.w / 2, w.y + w.h / 2, "#8a5a2b");
+              b.vx *= 0.75; b.vy *= 0.75;
+            } else if (d < 0) {
+              b.vx -= 1.35 * d * h.nx; b.vy -= 1.35 * d * h.ny; b.vx *= 0.7;
+            }
+          });
+          b.s = Math.hypot(b.vx, b.vy) < 30 ? (b.s || 0) + dt : 0;
+          b.g = false;
+          if (b.y + b.r > GY) {
+            b.y = GY - b.r;
+            if (b.vy > 0) b.vy = -b.vy * 0.4;
+            if (Math.abs(b.vy) < 40) b.vy = 0;
+            b.vx *= 0.97; b.g = true;
+          }
+          if (S.mode === "fly" && !S.hit) {
+            S.crates.forEach(function (c) {
+              if (S.hit || c.state !== "idle") return;
+              var h = hitRect(b, { x: c.x - 32, y: c.y - 32, w: 64, h: 64 });
+              if (h) {
+                S.hit = c; c.state = "fall"; S.bflash = 0.6;
+                c.vx = b.vx * 0.45; c.vy = -140; c.spin = 2 + Math.random() * 2;
+                b.vx *= -0.2; b.vy *= 0.3;
+                c.mark = c.o.c ? "ok" : "bad";
+                burst(c.x, c.y, c.o.c ? "#2fd3a0" : "#ff6b6b");
+                sfx(c.o.c ? "ok" : "bad");
+                if (!c.o.c) S.crates.forEach(function (d) { if (d.o.c) d.mark = "reveal"; });
+                S.mode = "resolve"; S.wait = 1.4;
+              }
+            });
+          }
+          if (S.mode === "fly") {
+            S.mons.forEach(function (m) {
+              if (S.mode !== "fly" || m.state !== "idle" || m.lh === S.sid) return;
+              var sc = m.s || 1, h2 = hitRect(b, { x: m.x - 36 * sc, y: m.y - 36 * sc, w: 72 * sc, h: 72 * sc });
+              if (!h2) return;
+              m.lh = S.sid; m.hp = Math.max(0, m.hp - (S.boost ? 2 : 1)); m.flash = 0.5;
+              b.x += h2.nx * h2.pen; b.y += h2.ny * h2.pen;
+              burst(m.x, m.y, "#ffffff");
+              if (m.hp <= 0) {
+                m.state = "dead"; m.vx = b.vx * 0.5; m.vy = -200; m.spin = 3;
+                burst(m.x, m.y, "#ffd23f"); burst(m.x, m.y, "#ff6b6b"); sfx("ok");
+                if (S.mons.every(function (x) { return x.state === "dead"; })) {
+                  S.mode = "mkill"; S.wait = 1.3;
+                }
+              } else {
+                sfx("boing"); noise(0.15, 0.25, 900);
+              }
+              b.vx *= -0.25; b.vy *= 0.3;
+            });
+          }
+          if (S.mode === "fly" && (b.x > W + 60 || b.x < -60 || (b.g && Math.abs(b.vx) < 18) || b.s > 0.7 || b.t > 8)) {
+            endShot();
+          }
+        }
+        S.mons.forEach(function (mm) {
+          var sc = mm.s || 1;
+          if (mm.flash > 0) mm.flash -= dt;
+          if (mm.state === "dead") {
+            mm.vy += G * dt; mm.x += mm.vx * dt; mm.y += mm.vy * dt; mm.rot += mm.spin * dt;
+            if (mm.y + 36 * sc > GY) { mm.y = GY - 36 * sc; mm.vy *= -0.3; mm.vx *= 0.6; mm.spin *= 0.5; }
+          }
+        });
+        S.crates.forEach(function (c) {
+          if (c.state !== "fall") return;
+          c.vy += G * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.spin * dt;
+          if (c.y + 32 > GY) { c.y = GY - 32; c.vy *= -0.3; c.vx *= 0.6; c.spin *= 0.5; }
+        });
+        S.parts.forEach(function (p) { p.vy += G * 0.6 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt; });
+        S.parts = S.parts.filter(function (p) { return p.l > 0; });
+      }
+
+      function tick() {
+        var i = $("ebc-ti"), t = $("ebc-tt"), tb = $("ebc-tb"), c = Math.ceil(S.time);
+        if (i) i.style.width = (S.time / S.tmax * 100) + "%";
+        if (t) t.textContent = S.phase === "monster" ? "–" : c;
+        if (tb) tb.className = "bar t" + (S.time < 4 ? " low" : "");
+        if (c !== S.sec) { S.sec = c; if (c <= 3 && c > 0) sfx("beep"); }
+      }
+
+      function update(dt) {
+        S.t += dt;
+        if (S.bflash > 0) S.bflash -= dt;
+        if (S.banner > 0) S.banner -= dt;
+        if ((S.mode === "aim" || S.mode === "fly") && !S.hit && S.phase === "quiz") {
+          S.time = Math.max(0, S.time - dt);
+          tick();
+          if (S.time <= 0) {
+            if (S.mode === "aim") { drag = false; S.mode = "modal"; finish(false, "Waktu habis."); }
+            else S.timeUp = true;
+          }
+        }
+        if (S.mode === "fly" || S.mode === "resolve" || S.mode === "mkill") {
+          for (var i = 0; i < 3; i++) step(dt / 3);
+        } else {
+          step(0);
+        }
+        if (S.mode === "mkill") { S.wait -= dt; if (S.wait <= 0) openQuiz(); }
+        if (S.mode === "resolve") {
+          S.wait -= dt;
+          if (S.wait <= 0) {
+            var ok = S.hit.o.c;
+            S.mode = "modal";
+            finish(ok, ok ? "" : "Peti yang kamu tembak berisi jawaban yang salah.");
+          }
+        }
+      }
+
+      function finish(ok, note) {
+        S.mode = "modal";
+        var q = S.q, good = S.opts.filter(function (o) { return o.c; })[0].t, gain = 0, msg;
+        if (ok) {
+          gain = 200 + S.shots * 50; S.score += gain; S.boostNext = true;
+          if (S.lv >= 8) S.bhp = Math.max(0, S.bhp - 20);
+          msg = '<div class="fb ok"><b>Tepat sasaran! +' + gain + ' poin</b><br><span class="mute">Bonus sisa tembakan sudah dihitung.' + (S.lv < 7 ? " Mode Super aktif di level berikutnya." : "") + "</span></div>";
+        } else {
+          S.lives--; S.score = Math.max(0, S.score - 50); S.boostNext = false;
+          if (S.lv >= 8) S.bhp = Math.min(100, S.bhp + 10);
+          msg = '<div class="fb bad"><b>' + esc(note) + " Nyawa −1, skor −50</b></div>";
+        }
+        var last = S.lv >= 8 && S.bhp <= 0, over = S.lives <= 0;
+        var lbl = over ? "Lanjut" : (last ? "Lihat Hasil" : (S.lv === 7 ? "Hadapi Bos!" : (S.lv >= 8 ? "Serang Lagi" : "Level Berikutnya")));
+        setTimeout(function () {
+          view(
+            '<div class="card">' +
+              '<div class="mute">' + (S.lv >= 8 ? "Bos Raja Korsleting · HP " + S.bhp + "%" : "Level " + (S.lv + 1) + " · " + esc(S.q.topic)) + "</div>" +
+              "<h2>" + esc(q.q) + "</h2>" +
+              msg +
+              "<p><b>Jawaban benar:</b> " + esc(good) + "</p>" +
+              "<p class=\"mute\">" + esc(q.e) + "</p>" +
+              '<button type="button" class="btn" id="n">' + lbl + "</button>" +
+            "</div>"
+          );
+          bind("n", function () {
+            sfx();
+            if (over) gameOver();
+            else if (last) win();
+            else if (S.lv === 7) bossIntro();
+            else { if (S.lv < 7) S.lv++; level(); }
+          });
+        }, ok ? 100 : 300);
+      }
+
+      function endBest() {
+        var p = getBest(), nb = S.score > p;
+        if (nb) setBest(S.score);
+        return nb ? '<p><b style="color:var(--yellow)">Skor terbaik baru!</b></p>' : '<p class="mute">Skor terbaik: ' + p + "</p>";
+      }
+
+      function win() {
+        musicStop(); sfx("win");
+        var r = S.lives === 3 ? "Juara Elektro" : S.lives === 2 ? "Insinyur Muda" : "Teknisi Tangguh";
+        view(
+          '<div class="card" style="text-align:center">' +
+            '<div class="mute">Selamat, ' + esc(pname()) + "! Raja Korsleting kalah dan semua level selesai</div>" +
+            '<div class="big">' + S.score + "</div>" +
+            "<h2>" + r + "</h2>" +
+            endBest() +
+            '<div class="stats"><div><b>9/9</b>Level</div><div><b>' + S.lives + '</b>Nyawa tersisa</div><div><b>' + S.score + "</b>Skor akhir</div></div>" +
+            '<div class="row" style="justify-content:center"><button type="button" class="btn" id="a">Main Lagi</button><button type="button" class="btn ghost" id="b">Halaman Awal</button></div>' +
+          "</div>"
+        );
+        bind("a", start);
+        bind("b", home);
+      }
+
+      function gameOver() {
+        musicStop(); sfx("over");
+        view(
+          '<div class="card" style="text-align:center">' +
+            "<h2>Game Over</h2>" +
+            "<p>" + esc(pname()) + " kehabisan nyawa di level " + (S.lv + 1) + " (" + esc(S.q.topic || "Bos Raja Korsleting") + '). Pelajari penjelasannya, lalu coba lagi.</p>' +
+            '<div class="big">' + S.score + "</div>" +
+            endBest() +
+            '<div class="row" style="justify-content:center"><button type="button" class="btn" id="a">Coba Lagi</button><button type="button" class="btn ghost" id="b">Halaman Awal</button></div>' +
+          "</div>"
+        );
+        bind("a", start);
+        bind("b", home);
+      }
+
+      /* ===== gambar ===== */
+      function rr(x, y, w, h, r) {
+        ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+      }
+
+      function bird(x, y, r, boost, c, h) {
+        c = c || ctx; h = h || CH[S.ci];
+        c.save(); c.translate(x, y);
+        if (boost) {
+          c.beginPath(); c.arc(0, 0, r + 6 + Math.sin(S.t * 8) * 2, 0, 6.28);
+          c.strokeStyle = "#22d3ee"; c.lineWidth = 3; c.stroke();
+        }
+        var s = r / 14; c.scale(s, s); c.lineJoin = "round"; c.lineCap = "round";
+        c.fillStyle = h.d; c.strokeStyle = h.d; c.lineWidth = 1.8;
+        [[-11, -2, -24, -10], [-12, 4, -26, 3], [-11, 9, -23, 15]].forEach(function (t) {
+          c.beginPath(); c.moveTo(t[0], t[1] - 3); c.lineTo(t[2], t[3]); c.lineTo(t[0], t[1] + 4); c.closePath(); c.fill(); c.stroke();
+        });
+        c.beginPath(); c.arc(0, 0, 14, 0, 6.28); c.fillStyle = h.b; c.fill(); c.strokeStyle = h.d; c.lineWidth = 2.2; c.stroke();
+        c.beginPath(); c.ellipse(2, 7, 9, 6.5, 0, 0, 6.28); c.fillStyle = h.f; c.fill();
+        c.lineWidth = 1.8; c.strokeStyle = "#5b3a00";
+        if (h.a === "bolt") {
+          c.beginPath(); c.moveTo(-5, -12); c.lineTo(-9, -23); c.lineTo(-2, -17); c.lineTo(1, -26); c.lineTo(4, -17); c.lineTo(10, -22); c.lineTo(7, -11); c.closePath();
+          c.fillStyle = "#ffd23f"; c.fill(); c.stroke();
+        } else if (h.a === "band") {
+          c.beginPath(); c.moveTo(0, -13); c.lineTo(0, -19); c.stroke();
+          c.beginPath(); c.ellipse(0, -22, 8, 4, 0, 0, 6.28); c.fillStyle = "#e8c28a"; c.fill(); c.stroke();
+          [[-3.5, "#7a3b0a"], [0, "#111"], [3.5, "#d11"]].forEach(function (k) {
+            c.beginPath(); c.moveTo(k[0], -25); c.lineTo(k[0], -19); c.strokeStyle = k[1]; c.lineWidth = 2; c.stroke();
+          });
+        } else if (h.a === "cap") {
+          [-5, 5].forEach(function (dx) {
+            c.beginPath(); c.moveTo(dx * 0.8, -12); c.lineTo(dx * 1.7, -21); c.strokeStyle = "#334155"; c.lineWidth = 2; c.stroke();
+            c.beginPath(); c.arc(dx * 1.7, -22, 3.2, 0, 6.28); c.fillStyle = "#cbd5e1"; c.fill(); c.lineWidth = 1.5; c.stroke();
+          });
+        } else if (h.a === "tri") {
+          c.beginPath(); c.moveTo(-7, -12); c.lineTo(-7, -24); c.lineTo(4, -18); c.closePath(); c.fillStyle = "#fbbf24"; c.fill(); c.stroke();
+          c.beginPath(); c.moveTo(6, -24); c.lineTo(6, -12); c.lineWidth = 2.4; c.stroke();
+        } else {
+          c.beginPath(); c.arc(0, -20, 5.5, 0, 6.28); c.fillStyle = "#fffbd0"; c.fill(); c.stroke();
+          c.fillStyle = "#94a3b8"; c.fillRect(-3, -15, 6, 4); c.strokeRect(-3, -15, 6, 4);
+        }
+        [[-3.5, -2], [6, -2]].forEach(function (e) {
+          c.beginPath(); c.arc(e[0], e[1], 4.4, 0, 6.28); c.fillStyle = "#fff"; c.fill(); c.strokeStyle = "#222"; c.lineWidth = 1; c.stroke();
+          c.beginPath(); c.arc(e[0] + (e[0] < 0 ? 1.6 : -1.6), e[1] + 0.6, 2, 0, 6.28); c.fillStyle = "#111"; c.fill();
+        });
+        c.strokeStyle = "#1a1a1a"; c.lineWidth = 3.4;
+        c.beginPath(); c.moveTo(-10, -8.5); c.lineTo(0, -3.8); c.moveTo(12.5, -9); c.lineTo(2.5, -3.8); c.stroke();
+        c.beginPath(); c.moveTo(9, 2); c.lineTo(20, 5.5); c.lineTo(9, 10); c.closePath();
+        c.fillStyle = "#ffb300"; c.fill(); c.strokeStyle = "#a86b00"; c.lineWidth = 1.6; c.stroke();
+        c.restore();
+      }
+
+      function draw() {
+        if (game.hidden) return;
+        ctx.setTransform(K, 0, 0, K, 0, 0);
+        var g = ctx.createLinearGradient(0, 0, 0, GY);
+        g.addColorStop(0, "#6ec8ff"); g.addColorStop(1, "#e6f8ff");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.beginPath(); ctx.arc(700, 70, 34, 0, 6.28); ctx.fillStyle = "#ffe27a"; ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.85)";
+        [[120, 80], [420, 55], [600, 120]].forEach(function (c, i) {
+          var x = ((c[0] + S.t * 8 * (i + 1)) % (W + 160)) - 80;
+          ctx.beginPath(); ctx.ellipse(x, c[1], 40, 14, 0, 0, 6.28); ctx.ellipse(x + 24, c[1] - 8, 26, 12, 0, 0, 6.28); ctx.fill();
+        });
+        ctx.fillStyle = "#9fe0a8"; ctx.beginPath(); ctx.arc(250, GY + 40, 150, Math.PI, 0); ctx.arc(600, GY + 60, 190, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = "#5fcf6b"; ctx.fillRect(0, GY, W, H - GY);
+        ctx.fillStyle = "#3fa653"; ctx.fillRect(0, GY, W, 6);
+
+        S.walls.forEach(function (w) {
+          rr(w.x, w.y, w.w, w.h, 4); ctx.fillStyle = "#7b8794"; ctx.fill(); ctx.strokeStyle = "#334155"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.save(); rr(w.x, w.y, w.w, w.h, 4); ctx.clip(); ctx.strokeStyle = "rgba(30,41,59,.55)"; ctx.lineWidth = 1.5;
+          for (var y = w.y + 26, r = 0; y < w.y + w.h + 26; y += 26, r++) {
+            ctx.beginPath(); ctx.moveTo(w.x, y); ctx.lineTo(w.x + w.w, y); ctx.stroke();
+            ctx.beginPath(); var o = r % 2 ? w.w * 0.3 : w.w * 0.7; ctx.moveTo(w.x + o, y - 26); ctx.lineTo(w.x + o, y); ctx.stroke();
+          }
+          ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(w.x, w.y, 5, w.h); ctx.restore();
+        });
+
+        S.woods.forEach(drawWood);
+        if (S.lv >= 8) boss();
+        S.mons.forEach(drawMon);
+
+        S.crates.forEach(function (c) {
+          if (c.state === "idle") {
+            ctx.fillStyle = "#cbd5e1"; ctx.fillRect(c.x - 22, c.y + 32, 44, GY - c.y - 32);
+            ctx.fillStyle = "#94a3b8"; ctx.fillRect(c.x - 22, c.y + 32, 6, GY - c.y - 32);
+          }
+        });
+
+        ctx.fillStyle = "#7c5a3a"; ctx.strokeStyle = "#7c5a3a"; ctx.lineCap = "round"; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(AX, GY); ctx.lineTo(AX, AY + 34); ctx.lineTo(AX - 20, AY - 4);
+        ctx.moveTo(AX, AY + 34); ctx.lineTo(AX + 20, AY - 4); ctx.stroke();
+
+        var b = S.b;
+        if (S.mode === "aim" || S.mode === "fly" || S.mode === "resolve") {
+          ctx.strokeStyle = "#1f2937"; ctx.lineWidth = 5;
+          var bx = S.mode === "aim" ? b.x : AX, by = S.mode === "aim" ? b.y : AY;
+          ctx.beginPath(); ctx.moveTo(AX + 20, AY - 4); ctx.lineTo(bx, by); ctx.stroke();
+        }
+        if (S.mode === "aim" && drag) {
+          var k = 8 * (S.boost ? 1.2 : 1), vx = (AX - b.x) * k, vy = (AY - b.y) * k, x = b.x, y = b.y, n = S.boost ? 30 : 18;
+          for (var i = 0; i < n; i++) {
+            for (var j = 0; j < 3; j++) { vy += G * 0.016; x += vx * 0.016; y += vy * 0.016; }
+            if (y > GY) break;
+            ctx.beginPath(); ctx.arc(x, y, 3.5 - i * 0.06, 0, 6.28); ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fill();
+          }
+        }
+        if (S.mode !== "idle" && S.mode !== "modal") bird(b.x, b.y, b.r, S.boost);
+        if (S.mode === "aim") {
+          ctx.strokeStyle = "#1f2937"; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(AX - 20, AY - 4); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+
+        S.crates.forEach(function (c) {
+          ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot);
+          var m = c.mark, col = m === "ok" ? "#2fd3a0" : m === "bad" ? "#ff6b6b" : "#1fa66a";
+          if (m === "reveal") { ctx.shadowColor = "#2fd3a0"; ctx.shadowBlur = 14 + Math.sin(S.t * 10) * 6; }
+          rr(-32, -32, 64, 64, 8); ctx.fillStyle = col; ctx.fill(); ctx.shadowBlur = 0;
+          ctx.strokeStyle = "#0b6b45"; ctx.lineWidth = 3; ctx.stroke();
+          ctx.fillStyle = "#fbbf24";
+          [[-24, -24], [24, -24], [-24, 24], [24, 24]].forEach(function (p) { ctx.beginPath(); ctx.arc(p[0], p[1], 3.5, 0, 6.28); ctx.fill(); });
+          ctx.fillStyle = "#fff"; ctx.font = "bold 34px 'Segoe UI',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(c.L, 0, 2);
+          ctx.restore();
+        });
+
+        S.parts.forEach(function (p) {
+          ctx.globalAlpha = Math.max(0, p.l); ctx.fillStyle = p.c; ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
+        });
+        ctx.globalAlpha = 1;
+
+        if (S.banner > 0) {
+          ctx.globalAlpha = Math.min(1, S.banner);
+          ctx.font = "bold 24px 'Segoe UI',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+          ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,.6)";
+          ctx.strokeText("Monster kalah! +100 poin. Pertanyaan terbuka", 400, 110);
+          ctx.fillStyle = "#fff"; ctx.fillText("Monster kalah! +100 poin. Pertanyaan terbuka", 400, 110);
+          ctx.globalAlpha = 1;
+        }
+        if (S.mode === "aim") {
+          ctx.font = "bold 13px 'Segoe UI',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+          ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.55)";
+          ctx.strokeText(pname(), b.x, b.y - b.r * 1.9 - 4);
+          ctx.fillStyle = "#fff"; ctx.fillText(pname(), b.x, b.y - b.r * 1.9 - 4);
+        }
+        if (S.mode === "aim" && !drag && S.lv === 0 && S.phase === "monster" && S.shots === S.mshots) {
+          ctx.font = "bold 15px 'Segoe UI',sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "#0f3d2e";
+          ctx.fillText("Tarik " + pname() + " ke belakang, lalu lepas", AX - 60, AY - 70);
+        }
+      }
+
+      var last = 0;
+      function frame(ts) {
+        requestAnimationFrame(frame);
+        var dt = Math.min(0.033, (ts - last) / 1000 || 0);
+        last = ts;
+        try {
+          if (!game.hidden && S.mode !== "idle" && !document.hidden) {
+            update(dt);
+            draw();
+          }
+        } catch (err) {
+          if (window.console) console.error(err);
+        }
+      }
+
+      home();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
