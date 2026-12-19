@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-
-# Tambahkan baris Sitemap setelah domain resmi Vercel/custom aktif:
-# Sitemap: https://DOMAIN-RESMI-ANDA/sitemap.xml
